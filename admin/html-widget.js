@@ -28,6 +28,16 @@
     return '#' + v.toLowerCase();
   }
 
+  // Palette de couleurs du site, chargées dynamiquement (best-effort) ou par défaut.
+  var SITE_COLORS = [
+    { label: 'Violet principal', value: '#a01f7f' },
+    { label: 'Texte sombre', value: '#4a3d4a' },
+    { label: 'Texte clair', value: '#7a6d7a' },
+    { label: 'Rose pastel', value: '#d4a5d4' },
+    { label: 'Fond pastel', value: '#f3d9ef' },
+    { label: 'Blanc', value: '#ffffff' }
+  ];
+
   var HtmlControl = createClass({
     componentDidMount: function () {
       // Les nouvelles lignes créées avec Entrée seront des paragraphes <p> (comme sur le site).
@@ -229,7 +239,7 @@
             }
           },
           style: {
-            width: '92px',
+            width: '80px',
             background: '#fff',
             border: '1px solid #c9c9c9',
             borderRadius: '4px',
@@ -239,6 +249,38 @@
             padding: '6px 8px',
             boxSizing: 'border-box',
           },
+        })
+      );
+    },
+
+    // Palette de pastilles cliquables avec les couleurs du site.
+    colorPalette: function (kind) {
+      var self = this;
+      return h(
+        'span',
+        { style: { display: 'inline-flex', alignItems: 'center', gap: '2px', marginRight: '6px', marginBottom: '4px' } },
+        SITE_COLORS.map(function (c) {
+          return h('button', {
+            type: 'button',
+            title: c.label + ' (' + c.value + ')',
+            onMouseDown: function (e) {
+              e.preventDefault();
+              self.saveSelection();
+            },
+            onClick: function () {
+              self.saveSelection();
+              self.applyColor(kind, c.value);
+            },
+            style: {
+              background: c.value,
+              border: '1px solid #999',
+              borderRadius: '3px',
+              width: '16px',
+              height: '22px',
+              cursor: 'pointer',
+              padding: '0',
+            }
+          });
         })
       );
     },
@@ -415,6 +457,10 @@
           this.button('Titre normal', 'Revenir au texte normal', 'formatBlock', 'P'),
           this.fontSelect(),
           this.fontSizeSelect(),
+          h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px', marginRight: '8px' } },
+            this.colorPalette('text'),
+            this.colorPalette('background')
+          ),
           this.colorButton('Couleur du texte', textColorIcon, 'textColorInput'),
           this.hexColorField('text', 'Hex texte'),
           this.colorButton('Couleur de fond du texte', bgColorIcon, 'bgColorInput'),
@@ -496,4 +542,33 @@
   });
 
   CMS.registerWidget('html', HtmlControl, HtmlPreview);
+
+  // Charger dynamiquement les couleurs du site depuis style.css pour alimenter la palette
+  try {
+    fetch('../style.css')
+      .then(function (res) { return res.text(); })
+      .then(function (css) {
+        var matches = css.match(/#[0-9a-fA-F]{3,6}/g);
+        if (matches && matches.length) {
+          // Filtrer et garder les couleurs uniques pertinentes
+          var seen = {};
+          var unique = [];
+          matches.forEach(function (hex) {
+            var norm = normalizeHex(hex);
+            if (norm && !seen[norm]) {
+              seen[norm] = true;
+              unique.push({ label: 'Couleur CSS', value: norm });
+            }
+          });
+          // Si on trouve des couleurs, on enrichit ou remplace SITE_COLORS
+          if (unique.length > 3) {
+            // On garde le violet principal en premier s'il y est
+            var primary = unique.filter(function(c) { return c.value === '#a01f7f'; });
+            var others = unique.filter(function(c) { return c.value !== '#a01f7f'; });
+            SITE_COLORS = primary.concat(others.slice(0, 7)); // max 8 pastilles
+          }
+        }
+      })
+      .catch(function () { /* fallback sur la palette par défaut */ });
+  } catch (e) {}
 })();
