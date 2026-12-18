@@ -161,10 +161,7 @@
         'select',
         {
           title: 'Police de caractères',
-          onMouseDown: function (e) {
-            e.preventDefault();
-            self.saveSelection();
-          },
+          onFocus: function () { self.saveSelection(); },
           onChange: function (e) {
             self.exec('fontName', e.target.value);
             e.target.value = ''; // Reset pour permettre re-sélection de la même police
@@ -205,10 +202,7 @@
         'select',
         {
           title: 'Taille de police',
-          onMouseDown: function (e) {
-            e.preventDefault();
-            self.saveSelection();
-          },
+          onFocus: function () { self.saveSelection(); },
           onChange: function (e) {
             self.exec('fontSize', e.target.value);
             e.target.value = ''; // Reset pour permettre re-sélection
