@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test Widget Police - La Source Mosaïque</title>
+  <style>
+    body { font-family: Georgia, serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    h1 { color: #ea39c1; }
+    .html-widget-editor h2,
+    .html-widget-editor h3,
+    .html-widget-editor h4 { color: #ea39c1; margin: 0.8em 0 0.4em; }
+    .html-widget-editor p { margin: 0 0 0.8em; }
+    .html-widget-editor ul,
+    .html-widget-editor ol { margin: 0 0 0.8em 1.4em; }
+    .html-widget-editor u { text-decoration: underline; }
+    .html-widget-editor .accent-violet { color: #ea39c1; font-weight: 600; }
+    .test-output { margin-top: 2rem; padding: 1rem; background: #f5f5f5; border-radius: 4px; font-family: monospace; font-size: 0.85rem; white-space: pre-wrap; max-height: 300px; overflow: auto; }
+    .label { font-weight: bold; margin-bottom: 0.5rem; display: block; }
+  </style>
+</head>
+<body>
+  <h1>🧪 Test du sélecteur de police (html-widget.js)</h1>
+  <p>Sélectionnez du texte dans l'éditeur ci-dessous, puis choisissez une police dans le dropdown « Police… »</p>
+
+  <!-- Conteneur pour le widget -->
+  <div id="widget-root"></div>
+
+  <!-- Sortie HTML générée (mise à jour en temps réel) -->
+  <div class="label">HTML généré :</div>
+  <div class="test-output" id="html-output">(en attente de saisie…)</div>
+
+  <!-- Preact (h, createClass) via unpkg -->
+  <script src="https://unpkg.com/preact@10.19.3/dist/preact.min.js"></script>
+  <script src="https://unpkg.com/preact@10.19.3/hooks/dist/hooks.min.js"></script>
+
+  <script>
+    // --- Shims minimaux pour Decap CMS ---
+    window.h = window.preact.h;
+    window.createClass = function (spec) {
+      return class extends window.preact.Component {
+        constructor(props) {
+          super(props);
+          if (spec.getInitialState) this.state = spec.getInitialState.call(this, props);
+          // Bind methods
+          Object.keys(spec).forEach(key => {
+            if (typeof spec[key] === 'function' && key !== 'render' && key !== 'getInitialState') {
+              this[key] = spec[key].bind(this);
+            }
+          });
+        }
+        componentDidMount() { if (spec.componentDidMount) spec.componentDidMount.call(this); }
+        componentDidUpdate(prevProps, prevState) { if (spec.componentDidUpdate) spec.componentDidUpdate.call(this, prevProps, prevState); }
+        render() { return spec.render.call(this); }
+      };
+    };
+
+    window.CMS = {
+      widgets: {},
+      registerWidget: function (name, control, preview) {
+        this.widgets[name] = { control: control, preview: preview };
+        // Instancier le contrôle immédiatement pour le test
+        var ControlClass = control;
+        var instance = new ControlClass({
+          value: '<p>Texte de test <strong>gras</strong> et <em>italique</em>.</p><p>Sélectionnez du texte et changez la police.</p>',
+          onChange: function (html) {
+            document.getElementById('html-output').textContent = html;
+          },
+          classNameWrapper: ''
+        });
+        // Monter dans le DOM
+        var container = document.getElementById('widget-root');
+        window.preact.render(window.h(instance), container);
+      }
+    };
+  </script>
+
+  <!-- Le widget à tester (chemin relatif) -->
+  <script src="html-widget.js"></script>
+
+  <script>
+    // Forcer l'enregistrement si pas déjà fait (le widget s'enregistre au chargement)
+    if (!CMS.widgets.html) {
+      console.warn('Widget non auto-enregistré, vérification…');
+    }
+  </script>
+</body>
+</html>

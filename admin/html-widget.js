@@ -145,6 +145,50 @@
       );
     },
 
+    fontSelect: function () {
+      var self = this;
+      var fonts = [
+        { value: 'Georgia', label: 'Georgia', style: 'Georgia, serif' },
+        { value: 'Times New Roman', label: 'Times New Roman', style: '"Times New Roman", Times, serif' },
+        { value: 'Arial', label: 'Arial', style: 'Arial, Helvetica, sans-serif' },
+        { value: 'Helvetica', label: 'Helvetica', style: 'Helvetica, Arial, sans-serif' },
+        { value: 'Verdana', label: 'Verdana', style: 'Verdana, Geneva, sans-serif' },
+        { value: 'Tahoma', label: 'Tahoma', style: 'Tahoma, Geneva, sans-serif' },
+        { value: 'Courier New', label: 'Courier New', style: '"Courier New", Courier, monospace' },
+      ];
+
+      return h(
+        'select',
+        {
+          title: 'Police de caractères',
+          onMouseDown: function (e) {
+            e.preventDefault();
+            self.saveSelection();
+          },
+          onChange: function (e) {
+            self.exec('fontName', e.target.value);
+            e.target.value = ''; // Reset pour permettre re-sélection de la même police
+          },
+          style: {
+            background: '#fff',
+            border: '1px solid #c9c9c9',
+            borderRadius: '4px',
+            cursor: 'pointer',
+            fontSize: '13px',
+            lineHeight: '1',
+            padding: '7px 9px',
+            marginRight: '4px',
+            marginBottom: '4px',
+            minWidth: '160px',
+          },
+        },
+        h('option', { value: '', disabled: true, selected: true }, 'Police…'),
+        fonts.map(function (font) {
+          return h('option', { value: font.value, style: { fontFamily: font.style } }, font.label);
+        })
+      );
+    },
+
     button: function (label, title, command, arg) {
       var self = this;
       return h(
@@ -233,6 +277,7 @@
           this.button('H3', 'Titre de section', 'formatBlock', 'H3'),
           this.button('H4', 'Sous-titre', 'formatBlock', 'H4'),
           this.button('Titre normal', 'Revenir au texte normal', 'formatBlock', 'P'),
+          this.fontSelect(),
           this.colorButton('Couleur du texte', textColorIcon, 'textColorInput'),
           this.colorButton('Couleur de fond du texte', bgColorIcon, 'bgColorInput'),
           h('input', {
