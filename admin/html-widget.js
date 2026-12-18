@@ -10,6 +10,24 @@
     return;
   }
 
+  // Convertit une couleur rgb()/rgba() lue via getComputedStyle en hexadécimal (#rrggbb).
+  function rgbToHex(rgb) {
+    var m = String(rgb).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    if (!m) return null;
+    function two(n) { return ('0' + parseInt(n, 10).toString(16)).slice(-2); }
+    return '#' + two(m[1]) + two(m[2]) + two(m[3]);
+  }
+
+  // Accepte « a01f7f », « #a01f7f », « abc » ou « #abc » et renvoie un hex 6 chiffres.
+  // Renvoie null si la valeur n'est pas un code hex valide.
+  function normalizeHex(value) {
+    var v = String(value || '').trim();
+    if (v.charAt(0) === '#') v = v.slice(1);
+    if (!/^[0-9a-fA-F]{3}$/.test(v) && !/^[0-9a-fA-F]{6}$/.test(v)) return null;
+    if (v.length === 3) v = v.charAt(0) + v.charAt(0) + v.charAt(1) + v.charAt(1) + v.charAt(2) + v.charAt(2);
+    return '#' + v.toLowerCase();
+  }
+
   var HtmlControl = createClass({
     componentDidMount: function () {
       // Les nouvelles lignes créées avec Entrée seront des paragraphes <p> (comme sur le site).
@@ -151,6 +169,77 @@
           },
         },
         icon
+      );
+    },
+
+    // Lit la couleur courante (texte ou fond) au point de départ de la sélection.
+    // Best-effort : renvoie une couleur hex unique représentative, ou null.
+    detectCurrentColor: function (kind) {
+      var el = this.editor;
+      if (!el) return null;
+      var sel = window.getSelection();
+      var node = null;
+      if (sel && sel.rangeCount > 0) {
+        node = sel.getRangeAt(0).startContainer;
+        if (node.nodeType === 3) node = node.parentElement; // nœud texte -> élément parent
+      }
+      // Remonte jusqu'à un élément DOM à l'intérieur de l'éditeur.
+      var target = node;
+      while (target && target !== el && target.nodeType !== 1) target = target.parentElement;
+      if (!target || target.nodeType !== 1) return null;
+      var style = window.getComputedStyle(target);
+      var raw = (kind === 'background') ? style.backgroundColor : style.color;
+      // Fond transparent : pas de couleur à pré-remplir.
+      if (kind === 'background' && /rgba\(0,\s*0,\s*0,\s*0\)/.test(raw)) return null;
+      return rgbToHex(raw);
+    },
+
+    // Champ texte de saisie hexadécimale, posé à côté du nuancier.
+    // Au focus : pré-remplit avec la couleur actuelle détectée. Entrée : applique la couleur.
+    hexColorField: function (kind, label) {
+      var self = this;
+      var title = (kind === 'background')
+        ? 'Couleur de fond exacte (ex. #f3d9ef) — Entrée pour appliquer'
+        : 'Couleur de texte exacte (ex. #a01f7f) — Entrée pour appliquer';
+      return h(
+        'span',
+        { style: { display: 'inline-flex', alignItems: 'center', marginRight: '4px', marginBottom: '4px' } },
+        h('span', {
+          style: { fontSize: '11px', color: '#555', marginRight: '5px', whiteSpace: 'nowrap' },
+        }, label),
+        h('input', {
+          type: 'text',
+          placeholder: '#hex',
+          title: title,
+          onFocus: function (e) {
+            self.saveSelection();
+            var cur = self.detectCurrentColor(kind);
+            if (cur && e.target.value === '') e.target.value = cur;
+          },
+          onKeyUp: function (e) {
+            if (e.key === 'Enter') {
+              var hex = normalizeHex(e.target.value);
+              if (hex) {
+                self.applyColor(kind, hex);
+                e.target.blur();
+              } else {
+                e.target.style.borderColor = '#c00';
+                setTimeout(function () { e.target.style.borderColor = '#c9c9c9'; }, 800);
+              }
+            }
+          },
+          style: {
+            width: '92px',
+            background: '#fff',
+            border: '1px solid #c9c9c9',
+            borderRadius: '4px',
+            color: '#222',
+            fontSize: '13px',
+            fontFamily: 'monospace',
+            padding: '6px 8px',
+            boxSizing: 'border-box',
+          },
+        })
       );
     },
 
@@ -327,7 +416,9 @@
           this.fontSelect(),
           this.fontSizeSelect(),
           this.colorButton('Couleur du texte', textColorIcon, 'textColorInput'),
+          this.hexColorField('text', 'Hex texte'),
           this.colorButton('Couleur de fond du texte', bgColorIcon, 'bgColorInput'),
+          this.hexColorField('background', 'Hex fond'),
           h('input', {
             type: 'color',
             defaultValue: '#ea39c1',

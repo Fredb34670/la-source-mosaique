@@ -62,7 +62,7 @@
         // Instancier le contrôle immédiatement pour le test
         var ControlClass = control;
         var instance = new ControlClass({
-          value: '<p>Texte de test <strong>gras</strong> et <em>italique</em>.</p><p>Sélectionnez du texte et changez la police.</p>',
+          value: '<h2>Titre de section</h2><p>Texte de test <strong>gras</strong> et <em>italique</em>.</p><p>Sélectionnez du texte et changez la police ou la couleur hex.</p>',
           onChange: function (html) {
             document.getElementById('html-output').textContent = html;
           },
