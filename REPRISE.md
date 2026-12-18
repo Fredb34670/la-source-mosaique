@@ -19,7 +19,7 @@ Site vitrine statique du cabinet **« Happy-Thérapie-Holistique »** (renommé 
 - Thérapies brèves (MOSAIC), hypnose ericksonienne, coaching holistique, animées par **Pierrette Tréguier** (Castelnau-le-Lez 34 + visio).
 - **Créateur et gestionnaire du site** : **Frédéric Baranès** (Baillargues 34, 06 41 67 55 34) — mention légales et copyright à son nom.
 - Hébergé sur **Netlify** : **`https://la-source-mosaique.netlify.app`** (déploiement automatique au push de `main`).
-- Dépôt GitHub : `https://github.com/Fredb34670/happy-therapie-holistique.git` (branche `main`).
+- Dépôt GitHub : `https://github.com/Fredb34670/la-source-mosaique.git` (branche `main`).
 
 ## 2. Architecture du site (à connaître avant de toucher à quoi que ce soit)
 
@@ -127,8 +127,8 @@ Branches locales : `main` (checkout ailleurs que dans ce worktree — d'oici le 
 Projet : La Source Mosaïque (ex Happy-Thérapie-Holistique) — site statique Netlify.
 LIRE EN PREMIER : REPRISE.md à la racine du dépôt (prioriser §12).
 Worktree opencode : C:\Users\Fred\.local\share\opencode\worktree\529a18\quick-meadow
-Dossier principal (source de vérité utilisateur) : F:\Dev\Projets\En_cours\happy-therapie-holistique
-Repo : https://github.com/Fredb34670/happy-therapie-holistique.git (main) — Netlify auto-déplie main
+Dossier principal (source de vérité utilisateur) : F:\Dev\Projets\En_cours\la-source-mosaique
+Repo : https://github.com/Fredb34670/la-source-mosaique.git (main) — Netlify auto-déplie main
        sur https://la-source-mosaique.netlify.app
 
 À la reprise, vérifier :
@@ -155,11 +155,11 @@ Règles du projet (ne pas casser) :
 ### 12.1 Renommage « La Source Mosaïque »
 - Le site a été renommé **« La Source Mosaïque »** (ex « Happy-Thérapie-Holistique »).
 - Nouvel URL : **`https://la-source-mosaique.netlify.app`** (le dépôt GitHub garde le nom
-  `happy-therapie-holistique` ; seul le domaine Netlify a changé).
-- Remplacement global : `happy-therapie-holistique` → `la-source-mosaique` dans les
+  `la-source-mosaique` ; seul le domaine Netlify a changé).
+- Remplacement global : `la-source-mosaique` (ancien nom) → `la-source-mosaique` dans les
   URLs, méta, titres, og/twitter, JSON-LD, `sitemap.xml`, `robots.txt`, `admin/config.yml`.
 - Images : `la-source-mosaique-lotus-serenite.jpeg` (logo/OG) + `la-source-mosaique.jpeg`
-  (onglet « Mon approche »). Les anciennes `happy-therapie-holistique-lotus-serenite.*` supprimées.
+  (onglet « Mon approche »). Les anciennes `la-source-mosaique-lotus-serenite.*` supprimées.
 
 ### 12.2 Statistiques Umami (admin)
 - Tracker installé sur toutes les pages HTML + `admin/` :
