@@ -189,6 +189,50 @@
       );
     },
 
+    fontSizeSelect: function () {
+      var self = this;
+      var sizes = [
+        { value: '1', label: 'Très petit (10px)', px: '10px' },
+        { value: '2', label: 'Petit (13px)', px: '13px' },
+        { value: '3', label: 'Normal (16px)', px: '16px' },
+        { value: '4', label: 'Moyen (18px)', px: '18px' },
+        { value: '5', label: 'Grand (24px)', px: '24px' },
+        { value: '6', label: 'Très grand (32px)', px: '32px' },
+        { value: '7', label: 'Énorme (48px)', px: '48px' },
+      ];
+
+      return h(
+        'select',
+        {
+          title: 'Taille de police',
+          onMouseDown: function (e) {
+            e.preventDefault();
+            self.saveSelection();
+          },
+          onChange: function (e) {
+            self.exec('fontSize', e.target.value);
+            e.target.value = ''; // Reset pour permettre re-sélection
+          },
+          style: {
+            background: '#fff',
+            border: '1px solid #c9c9c9',
+            borderRadius: '4px',
+            cursor: 'pointer',
+            fontSize: '13px',
+            lineHeight: '1',
+            padding: '7px 9px',
+            marginRight: '4px',
+            marginBottom: '4px',
+            minWidth: '140px',
+          },
+        },
+        h('option', { value: '', disabled: true, selected: true }, 'Taille…'),
+        sizes.map(function (size) {
+          return h('option', { value: size.value, style: { fontSize: size.px } }, size.label);
+        })
+      );
+    },
+
     button: function (label, title, command, arg) {
       var self = this;
       return h(
@@ -278,6 +322,7 @@
           this.button('H4', 'Sous-titre', 'formatBlock', 'H4'),
           this.button('Titre normal', 'Revenir au texte normal', 'formatBlock', 'P'),
           this.fontSelect(),
+          this.fontSizeSelect(),
           this.colorButton('Couleur du texte', textColorIcon, 'textColorInput'),
           this.colorButton('Couleur de fond du texte', bgColorIcon, 'bgColorInput'),
           h('input', {
