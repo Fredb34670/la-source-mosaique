@@ -95,25 +95,25 @@
     .html-widget-editor .contact-phone {
       color: #a01f7f !important;
     }
-    /* Force le style H2 (violet, italique, bordure) sur les champs de titre */
-    input[name="title"] {
+    /* Champs de TITRE de Decap (widgets "string") : leur donner l'allure du H2 du site.
+       On cible tous les <input type=text> SANS placeholder : ce sont les champs de
+       titre Decap. Les champs hex (placeholder "#hex") et la recherche Decap
+       (placeholder) sont exclus. */
+    input[type="text"]:not([placeholder]) {
       font-family: Georgia, 'Times New Roman', serif !important;
       color: #a01f7f !important;
       font-style: italic !important;
-      font-size: 1.5rem !important;
+      font-size: 1.4rem !important;
+      font-weight: 400 !important;
       border: none !important;
       border-bottom: 2px solid #e8d8e8 !important;
       background: transparent !important;
-      padding: 0.5rem 0 !important;
-      width: 100% !important;
+      padding: 8px 2px !important;
       box-shadow: none !important;
     }
-    /* Labels des champs titres en majuscules gris clair pour rester discret */
-    label[for*="title"] {
-      color: #7a6d7a !important;
-      font-size: 11px !important;
-      text-transform: uppercase !important;
-      letter-spacing: 0.5px !important;
+    input[type="text"]:not([placeholder]):focus {
+      outline: none !important;
+      border-bottom-color: #a01f7f !important;
     }
   </style>
 </head>
