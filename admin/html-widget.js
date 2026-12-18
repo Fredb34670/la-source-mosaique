@@ -87,7 +87,16 @@
 
     // Applique une couleur de texte ou de fond au passage sélectionné.
     applyColor: function (kind, color) {
+      // Assurer que l'éditeur a le focus avant de restaurer la sélection
+      if (this.editor) this.editor.focus();
       var range = this.restoreSelection();
+      if (!range || range.collapsed) {
+        // Fallback : essayer la sélection actuelle
+        var sel = window.getSelection();
+        if (sel && sel.rangeCount > 0) {
+          range = sel.getRangeAt(0);
+        }
+      }
       if (!range || range.collapsed) return;
       var span = document.createElement('span');
       if (kind === 'background') {
@@ -101,11 +110,11 @@
         span.appendChild(range.extractContents());
         range.insertNode(span);
       }
-      var sel = window.getSelection();
-      sel.removeAllRanges();
+      var sel2 = window.getSelection();
+      sel2.removeAllRanges();
       var newRange = document.createRange();
       newRange.selectNodeContents(span);
-      sel.addRange(newRange);
+      sel2.addRange(newRange);
       this.savedRange = newRange.cloneRange();
       this.emit();
     },
