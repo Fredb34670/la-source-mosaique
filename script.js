@@ -157,6 +157,52 @@ document.addEventListener('DOMContentLoaded', function() {
   // Navigation précédent / suivant du navigateur.
   window.addEventListener('hashchange', function() {
     activateTab(tabFromLocation(), { updateUrl: false });
+
+    // ---- Lightbox : agrandit une image « .zoomable-image » au clic / touche Entrée ----
+    const lightbox = document.getElementById('lightbox');
+    if (lightbox) {
+      const lightboxImg = lightbox.querySelector('img');
+      const lightboxClose = lightbox.querySelector('.lightbox-close');
+
+      function openLightbox(src, alt) {
+        lightboxImg.src = src;
+        lightboxImg.alt = alt || '';
+        lightbox.hidden = false;
+        document.body.style.overflow = 'hidden';
+        if (lightboxClose) lightboxClose.focus();
+      }
+
+      function closeLightbox() {
+        lightbox.hidden = true;
+        lightboxImg.removeAttribute('src');
+        document.body.style.overflow = '';
+      }
+
+      // Clic sur n'importe quelle image agrandissable (délégué : gère aussi
+      // les images créées plus tard par content.js).
+      document.addEventListener('click', function (e) {
+        const target = e.target.closest('.zoomable-image');
+        if (target) {
+          openLightbox(target.currentSrc || target.src, target.alt);
+        }
+      });
+
+      // Activation clavier (Entrée / Espace) sur l'image.
+      document.addEventListener('keydown', function (e) {
+        const target = e.target.closest ? e.target.closest('.zoomable-image') : null;
+        if (target && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          openLightbox(target.currentSrc || target.src, target.alt);
+        }
+        if (e.key === 'Escape' && !lightbox.hidden) closeLightbox();
+      });
+
+      // Fermeture : clic sur le fond sombre ou sur le bouton.
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) closeLightbox();
+      });
+      if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+    }
   });
 
   // content.js peut réécrire le <title> et la description depuis meta.json :

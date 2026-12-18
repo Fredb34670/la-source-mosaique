@@ -161,6 +161,11 @@
       img.src = imgSrc(data.hero_image);
       img.alt = 'La Source Mosaïque';
       img.loading = 'lazy';
+      // Agrandissable au clic (lightbox) : le schéma s'ouvre en plein écran.
+      img.classList.add('zoomable-image');
+      img.setAttribute('tabindex', '0');
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', 'Agrandir l\'illustration');
       wrap.appendChild(img);
       panel.appendChild(wrap);
     }

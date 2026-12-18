@@ -340,6 +340,56 @@ u {
   display: inline-block;
 }
 
+/* Image agrandissable au clic (onglet Mon approche, ex. le schéma) */
+.zoomable-image {
+  cursor: zoom-in;
+  transition: opacity 0.15s ease;
+}
+.zoomable-image:hover {
+  opacity: 0.92;
+}
+
+/* Lightbox plein écran : agrandit l'image au clic */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.85);
+}
+.lightbox[hidden] {
+  display: none;
+}
+.lightbox img {
+  max-width: 92vw;
+  max-height: 90vh;
+  width: auto;
+  height: auto;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+}
+.lightbox-close {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+.lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
 .accueil-text p {
   margin-bottom: 1.2rem;
   font-size: 1.05rem;
@@ -446,6 +496,12 @@ u {
 @media (max-width: 850px) {
   body {
     padding: 1rem;
+  }
+
+  /* Sur petit écran (smartphone / tablette) : on ne justifie plus,
+     pour éviter les "coulures" blanches disgracieuses. Aligné à gauche. */
+  p {
+    text-align: left;
   }
 
   .binder {
