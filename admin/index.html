@@ -82,10 +82,17 @@
       font-weight: 600;
     }
 
-    /* Force les champs de titre Decap CMS (string widgets) à s'afficher en violet #a01f7f */
-    input[name="title"],
-    [data-slate-node="element"] h2,
-    div[class*="ControlGroup"] input[type="text"] {
+    /* Les styles de Decap CMS (chargés après) écrasent les couleurs du miroir
+       (les titres apparaissent en gris). On force les couleurs violettes du site
+       avec !important pour que l'éditeur rest fidèle au rendu réel. */
+    .html-widget-editor h2,
+    .html-widget-editor .titre-violet,
+    .html-widget-editor .accent-violet,
+    .html-widget-editor .bonne-nouvelle,
+    .html-widget-editor .approche-invitation,
+    .html-widget-editor .tarif-avertissement,
+    .html-widget-editor .tarifs-grid strong,
+    .html-widget-editor .contact-phone {
       color: #a01f7f !important;
     }
   </style>
