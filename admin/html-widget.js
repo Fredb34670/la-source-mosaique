@@ -202,8 +202,8 @@
     hexColorField: function (kind, label) {
       var self = this;
       var title = (kind === 'background')
-        ? 'Couleur de fond exacte (ex. #f3d9ef) — Entrée pour appliquer'
-        : 'Couleur de texte exacte (ex. #a01f7f) — Entrée pour appliquer';
+        ? 'Couleur de fond exacte : tapez ou collez un code hexadécimal (ex. f3d9ef) puis appuyez sur Entrée'
+        : 'Couleur de texte exacte : tapez ou collez un code hexadécimal (ex. a01f7f) puis appuyez sur Entrée';
       return h(
         'span',
         { style: { display: 'inline-flex', alignItems: 'center', marginRight: '4px', marginBottom: '4px' } },
@@ -251,11 +251,12 @@
     colorPalette: function (kind) {
       var self = this;
       var isBg = (kind === 'background');
-      var rowTitle = isBg ? 'Couleur de fond — cliquez sur une pastille pour l\'appliquer'
-                           : 'Couleur du texte — cliquez sur une pastille pour l\'appliquer';
+      var rowTitle = isBg
+        ? 'Couleurs du site pour le fond (surlignage). Cliquez sur une pastille pour l\'appliquer à la sélection.'
+        : 'Couleurs du site pour le texte. Cliquez sur une pastille pour la appliquer à la sélection.';
       var rowIcon = isBg
         ? h('span', {
-            title: 'Couleur de fond',
+            title: 'Couleur de fond (surlignage)',
             style: {
               display: 'inline-block',
               background: '#f3d9ef',
@@ -295,7 +296,7 @@
         SITE_COLORS.map(function (c) {
           return h('button', {
             type: 'button',
-            title: c.label + ' (' + c.value + ')',
+            title: c.label + ' (' + c.value + ') — cliquer pour appliquer',
             onMouseDown: function (e) {
               e.preventDefault();
               self.saveSelection();
@@ -467,7 +468,15 @@
           this.toolbarSection('Couleur du fond', [
             this.colorPalette('background'),
             this.hexColorField('background', 'Hex')
-          ])
+          ]),
+          h('div', {
+            style: {
+              fontSize: '10px',
+              color: '#9a9a9a',
+              lineHeight: '1.4',
+              padding: '2px 0 0',
+            },
+          }, 'Astuce — les pastilles sont les couleurs du site (cliquer pour appliquer). Le champ « Hex » permet d\'utiliser n\'importe quelle couleur exacte : collez son code hexadécimal (ex. #a01f7f) puis appuyez sur Entrée.')
         ),
         h('div', {
           ref: function (el) {
