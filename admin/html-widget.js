@@ -254,11 +254,51 @@
     },
 
     // Palette de pastilles cliquables avec les couleurs du site.
+    // Une icône distingue les deux rangées : "A" pour le texte, "A" surligné pour le fond.
     colorPalette: function (kind) {
       var self = this;
+      var isBg = (kind === 'background');
+      var rowTitle = isBg ? 'Couleur de fond — cliquez sur une pastille pour l\'appliquer'
+                           : 'Couleur du texte — cliquez sur une pastille pour l\'appliquer';
+      var rowIcon = isBg
+        ? h('span', {
+            title: 'Couleur de fond',
+            style: {
+              display: 'inline-block',
+              background: '#f3d9ef',
+              border: '1px solid #999',
+              borderRadius: '3px',
+              fontSize: '12px',
+              fontWeight: 'bold',
+              lineHeight: '1',
+              padding: '2px 4px',
+              marginRight: '4px',
+            },
+          }, 'A')
+        : h('span', {
+            title: 'Couleur du texte',
+            style: {
+              display: 'inline-flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              lineHeight: '1',
+              marginRight: '4px',
+            },
+          },
+          h('span', { style: { fontSize: '12px', fontWeight: 'bold', color: '#222' } }, 'A'),
+          h('span', {
+            style: {
+              width: '12px',
+              height: '3px',
+              background: '#ea39c1',
+              borderRadius: '2px',
+              marginTop: '1px',
+            },
+          }));
       return h(
         'span',
-        { style: { display: 'inline-flex', alignItems: 'center', gap: '2px', marginRight: '6px', marginBottom: '4px' } },
+        { title: rowTitle, style: { display: 'inline-flex', alignItems: 'center', gap: '2px', marginRight: '6px', marginBottom: '4px' } },
+        rowIcon,
         SITE_COLORS.map(function (c) {
           return h('button', {
             type: 'button',
