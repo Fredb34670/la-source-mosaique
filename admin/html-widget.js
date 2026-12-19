@@ -147,39 +147,32 @@
       this.emit();
     },
 
-    colorButton: function (title, icon, inputName) {
-      var self = this;
-      return h(
-        'button',
-        {
-          type: 'button',
-          title: title,
-          onMouseDown: function (e) {
-            e.preventDefault();
-            self.saveSelection();
-          },
-          onClick: function () {
-            self.saveSelection();
-            var input = self[inputName];
-            if (input) input.click();
-          },
+    // Rangée de la barre d'outils : une étiquette + les contrôles, séparée par une fine ligne.
+    // Rend l'interface plus lisible en groupant les fonctions par usage.
+    toolbarSection: function (label, children) {
+      var items = [
+        h('span', {
           style: {
-            background: '#fff',
-            border: '1px solid #c9c9c9',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: '30px',
-            minWidth: '34px',
-            padding: '3px 7px',
-            marginRight: '4px',
-            marginBottom: '4px',
+            fontSize: '10px',
+            fontWeight: '600',
+            color: '#8a8a8a',
+            textTransform: 'uppercase',
+            letterSpacing: '0.5px',
+            minWidth: '100px',
+            flexShrink: '0',
           },
+        }, label)
+      ].concat(children);
+      return h('div', {
+        style: {
+          display: 'flex',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '4px',
+          padding: '4px 0',
+          borderBottom: '1px solid #eee',
         },
-        icon
-      );
+      }, items);
     },
 
     // Lit la couleur courante (texte ou fond) au point de départ de la sélection.
@@ -440,40 +433,6 @@
     render: function () {
       var self = this;
 
-      // Icône « couleur du texte » : un A souligné de la couleur choisie.
-      var textColorIcon = h(
-        'span',
-        { style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'center', lineHeight: '1' } },
-        h('span', { style: { fontSize: '14px', fontWeight: 'bold' } }, 'A'),
-        h('span', {
-          style: {
-            width: '15px',
-            height: '4px',
-            background: '#ea39c1',
-            borderRadius: '2px',
-            marginTop: '1px',
-          },
-        })
-      );
-
-      // Icône « couleur de fond » : un A sur un fond coloré.
-      var bgColorIcon = h(
-        'span',
-        {
-          style: {
-            display: 'inline-block',
-            background: '#f3d9ef',
-            border: '1px solid #999',
-            borderRadius: '3px',
-            fontSize: '13px',
-            fontWeight: 'bold',
-            lineHeight: '1',
-            padding: '2px 4px',
-          },
-        },
-        'A'
-      );
-
       return h(
         'div',
         { className: this.props.classNameWrapper },
@@ -482,71 +441,33 @@
           {
             style: {
               display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              marginBottom: '6px',
+              flexDirection: 'column',
+              gap: '2px',
+              marginBottom: '8px',
             },
           },
-          this.button('G', 'Gras', 'bold'),
-          this.button('I', 'Italique', 'italic'),
-          this.button('U', 'Souligné', 'underline'),
-          this.button('• Liste', 'Liste à puces', 'insertUnorderedList'),
-          this.button('1. Liste', 'Liste numérotée', 'insertOrderedList'),
-          this.button('H3', 'Titre de section', 'formatBlock', 'H3'),
-          this.button('H4', 'Sous-titre', 'formatBlock', 'H4'),
-          this.button('Titre normal', 'Revenir au texte normal', 'formatBlock', 'P'),
-          this.fontSelect(),
-          this.fontSizeSelect(),
-          h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px', marginRight: '8px' } },
+          this.toolbarSection('Mise en forme', [
+            this.button('G', 'Gras', 'bold'),
+            this.button('I', 'Italique', 'italic'),
+            this.button('U', 'Souligné', 'underline'),
+            this.button('• Liste', 'Liste à puces', 'insertUnorderedList'),
+            this.button('1. Liste', 'Liste numérotée', 'insertOrderedList'),
+            this.button('H3', 'Titre de section', 'formatBlock', 'H3'),
+            this.button('H4', 'Sous-titre', 'formatBlock', 'H4'),
+            this.button('Titre normal', 'Revenir au texte normal', 'formatBlock', 'P')
+          ]),
+          this.toolbarSection('Police', [
+            this.fontSelect(),
+            this.fontSizeSelect()
+          ]),
+          this.toolbarSection('Couleur du texte', [
             this.colorPalette('text'),
-            this.colorPalette('background')
-          ),
-          this.colorButton('Couleur du texte', textColorIcon, 'textColorInput'),
-          this.hexColorField('text', 'Hex texte'),
-          this.colorButton('Couleur de fond du texte', bgColorIcon, 'bgColorInput'),
-          this.hexColorField('background', 'Hex fond'),
-          h('input', {
-            type: 'color',
-            defaultValue: '#ea39c1',
-            ref: function (el) {
-              self.textColorInput = el;
-              if (el && !el.__colorBound) {
-                el.__colorBound = true;
-                el.addEventListener('change', function (e) {
-                  self.applyColor('text', e.target.value);
-                });
-              }
-            },
-            style: {
-              position: 'fixed',
-              left: '-9999px',
-              top: '0',
-              width: '1px',
-              height: '1px',
-              opacity: 0,
-            },
-          }),
-          h('input', {
-            type: 'color',
-            defaultValue: '#f3d9ef',
-            ref: function (el) {
-              self.bgColorInput = el;
-              if (el && !el.__colorBound) {
-                el.__colorBound = true;
-                el.addEventListener('change', function (e) {
-                  self.applyColor('background', e.target.value);
-                });
-              }
-            },
-            style: {
-              position: 'fixed',
-              left: '-9999px',
-              top: '0',
-              width: '1px',
-              height: '1px',
-              opacity: 0,
-            },
-          })
+            this.hexColorField('text', 'Hex')
+          ]),
+          this.toolbarSection('Couleur du fond', [
+            this.colorPalette('background'),
+            this.hexColorField('background', 'Hex')
+          ])
         ),
         h('div', {
           ref: function (el) {
