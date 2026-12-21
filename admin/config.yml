@@ -1,6 +1,6 @@
 backend:
   name: github
-  repo: https://github.com/Fredb34670/la-source-mosaique
+  repo: Fredb34670/la-source-mosaique
   branch: main
 
 # Interface en français
