@@ -3,13 +3,13 @@
 > Document de suivi destiné à reprendre le travail dans une session ultérieure,
 > sans reconstituer l'historique de la conversation. À relire en premier.
 
-**Date de mise à jour : 9 décembre 2026** (session : renommage + stats + indexation)
+**Date de mise à jour : 21 décembre 2026** (session : dédoublonnage HTML↔JSON + garde-fou build)
 
-> ⚠️ **Le document ci-dessous (sauf §12) date du 30/11/2026** et est partiellement
-> dépassé : le site a depuis été **renommé « La Source Mosaïque »** (domaine
-> `la-source-mosaique.netlify.app`), le tracker **Umami** a été installé puis restauré
-> dans l'admin, et les **vérifications SEO d'indexation** ont été faites.
-> Reprenez en priorité la section **§12 (état au 09/12/2026)**.
+> ⚠️ **Les sections §1 à §12** datent du 30/11 au 09/12/2026 et sont partiellement
+> dépassées : le site est **« La Source Mosaïque »** (`la-source-mosaique.netlify.app`),
+> le tracker **Umami** est installé, les vérifications SEO d'indexation sont faites,
+> et le §13 (21/12) décrit le dédoublonnage HTML↔JSON et le garde-fou de build.
+> Reprenez en priorité les sections **§13 puis §12**.
 
 ---
 
@@ -193,3 +193,47 @@ Vérifié **en local ET en production** (`https://la-source-mosaique.netlify.app
 - **Conclusion** : le code ne bloque pas l'indexation. Si Google n'indexe pas encore,
   la SEULE action restante est la **soumission Google Search Console** (§10.1) :
   soumettre `sitemap.xml` + demander l'indexation de l'URL de base.
+
+## 13. État au 21/12/2026 (dédoublonnage HTML ↔ JSON + garde-fou de build)
+
+### 13.1 Problème constaté
+Le HTML statique de `index.html` (fallback de `content.js`) et les `content/*.json`
+(source de vérité CMS Decap) étaient **dupliqués et divergés** :
+- description SEO différente (`index.html` vs `meta.json`, typo « Castelnau le lez ») ;
+- tarif jeune : 26 ans dans `tarifs.json` vs 30 ans dans `index.html` (panneau + JSON-LD) ;
+- formulations de contact/déroulement obsolètes dans le HTML statique ;
+- 5 JSON gonflés de saletés Word (blocs mso/XML, ~35 Ko par fichier) ;
+- `hero_image` d'`approche.json` en chemin absolu `/images/...` (violation §5, cassait le local).
+
+### 13.2 Corrections (commités ce 21/12)
+- `content/*.json` : blocs Word/mso supprimés (texte visible préservé, contrôle automatique),
+  tarif jeune aligné sur **30 ans**, description SEO = version officielle d'`index.html`,
+  `hero_image` d'approche rendue relative, champ orphelin `hero_image` retiré de deroulement.json.
+- Édition CMS du 21/12 (nouveau texte `details` de l'accueil, re-collé avec blocs mso)
+  intégrée par **merge fast-forward**, puis nettoyée de la même façon.
+- `index.html` : les 7 panneaux + métas resynchronisés = **miroir exact** des JSON
+  (classes `decorate()` pré-appliquées : `titre-violet` ×3 sur les h4, `approche-invitation` ;
+  image d'approche avec classe `zoomable-image` + attributs ARIA, identiques au rendu JS).
+- `admin/config.yml` : 8 champs `html` avec indice « Évitez le collage direct depuis Word ».
+
+### 13.3 Garde-fou de build (ne plus retoucher le HTML à chaque édition CMS)
+`netlify.toml` exécute à chaque build :
+```
+node tools/sync-panels.js && node tools/verify-parity.js
+```
+- **sync-panels.js** : auto-répare le miroir HTML si le CMS a dérivé (idempotent —
+  aucune écriture si déjà en parité ; tolérant CRLF/LF ; ABORT explicite si la structure
+  du HTML change de forme).
+- **verify-parity.js** : 27 contrôles (parité texte/titres par section, images, métas vs
+  `meta.json`, données clés 30 ans/téléphone, classes miroir, anti-régression Word/mso).
+- Le build n'échoue que si le contenu est **structurellement cassé** (auquel cas le
+  dernier déploiement reste en ligne). En local, après une édition CMS :
+  `node tools/sync-panels.js` puis `node tools/verify-parity.js`.
+
+### 13.4 Points restants connus
+- `activites.json` : texte tronqué « prévu pour le mome » (il manque « nt ») — contenu CMS,
+  à corriger dans l'admin si souhaité (le miroir HTML reproduit ce qu'il y a dans le JSON).
+- `script.js` : `TAB_META` = 3ᵉ copie des titres/descriptions (par onglet) — hors périmètre
+  du dédoublonnage HTML↔JSON ; à cadrer séparément si besoin.
+- Règle §11 inchangée : **jamais de `git push --force`** (incident Umami 09/12) ;
+  toujours `git fetch` + vérif de l'historique CMS avant push.

@@ -26,29 +26,29 @@ collections:
         fields:
           - { label: "Titre principal", name: "title", widget: "string" }
           - { label: "Photo de présentation", name: "hero_image", widget: "image", required: false }
-          - { label: "Introduction (sous le titre)", name: "hero_intro", widget: "html" }
-          - { label: "Texte de présentation", name: "details", widget: "html" }
+          - { label: "Introduction (sous le titre)", name: "hero_intro", widget: "html", hint: "Évitez le collage direct depuis Word : il gonfle les fichiers et le rendu dérive." }
+          - { label: "Texte de présentation", name: "details", widget: "html", hint: "Évitez le collage direct depuis Word : il gonfle les fichiers et le rendu dérive." }
 
       - name: "pourqui"
         label: "Pour qui"
         file: "content/pourqui.json"
         fields:
           - { label: "Titre", name: "title", widget: "string" }
-          - { label: "Contenu", name: "content", widget: "html" }
+          - { label: "Contenu", name: "content", widget: "html", hint: "Évitez le collage direct depuis Word : il gonfle les fichiers et le rendu dérive." }
 
       - name: "deroulement"
         label: "Déroulement"
         file: "content/deroulement.json"
         fields:
           - { label: "Titre", name: "title", widget: "string" }
-          - { label: "Contenu", name: "content", widget: "html" }
+          - { label: "Contenu", name: "content", widget: "html", hint: "Évitez le collage direct depuis Word : il gonfle les fichiers et le rendu dérive." }
 
       - name: "approche"
         label: "Mon parcours"
         file: "content/approche.json"
         fields:
           - { label: "Titre", name: "title", widget: "string" }
-          - { label: "Contenu", name: "content", widget: "html" }
+          - { label: "Contenu", name: "content", widget: "html", hint: "Évitez le collage direct depuis Word : il gonfle les fichiers et le rendu dérive." }
           - { label: "Image d'illustration", name: "hero_image", widget: "image", required: false }
 
       - name: "tarifs"
@@ -56,21 +56,21 @@ collections:
         file: "content/tarifs.json"
         fields:
           - { label: "Titre", name: "title", widget: "string" }
-          - { label: "Contenu", name: "content", widget: "html" }
+          - { label: "Contenu", name: "content", widget: "html", hint: "Évitez le collage direct depuis Word : il gonfle les fichiers et le rendu dérive." }
 
       - name: "activites"
         label: "Actualités"
         file: "content/activites.json"
         fields:
           - { label: "Titre", name: "title", widget: "string" }
-          - { label: "Contenu", name: "content", widget: "html" }
+          - { label: "Contenu", name: "content", widget: "html", hint: "Évitez le collage direct depuis Word : il gonfle les fichiers et le rendu dérive." }
 
       - name: "contact"
         label: "Contact"
         file: "content/contact.json"
         fields:
           - { label: "Titre", name: "title", widget: "string" }
-          - { label: "Contenu", name: "content", widget: "html" }
+          - { label: "Contenu", name: "content", widget: "html", hint: "Évitez le collage direct depuis Word : il gonfle les fichiers et le rendu dérive." }
 
   - name: "reglages"
     label: "Réglages du site"
