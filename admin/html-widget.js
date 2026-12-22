@@ -70,6 +70,25 @@
         ...children
       );
     },
+    button: function (label, title, command, arg) {
+      var self = this;
+      return h('button', {
+        type: 'button',
+        title: title,
+        onMouseDown: function (e) { e.preventDefault(); },
+        onClick: function () { self.exec(command, arg); },
+        style: {
+          background: '#fff',
+          border: '1px solid #c9c9c9',
+          borderRadius: '4px',
+          cursor: 'pointer',
+          fontSize: '13px',
+          lineHeight: '1',
+          minWidth: '30px',
+          padding: '7px 9px',
+        },
+      }, label);
+    },
     render: function () {
       var self = this;
       return h('div', { className: this.props.classNameWrapper },
