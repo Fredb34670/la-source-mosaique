@@ -40,27 +40,25 @@
 
   var HtmlControl = createClass({
     componentDidMount: function () {
-      // Les nouvelles lignes créées avec Entrée seront des paragraphes <p> (comme sur le site).
       try {
         document.execCommand('defaultParagraphSeparator', false, 'p');
-      } catch (e) {
-        /* certains navigateurs ne supportent pas cette commande */
-      }
+      } catch (e) { /* certains navigateurs ne supportent pas cette commande */ }
       this.syncFromProps();
     },
+
     componentDidUpdate: function (prevProps) {
-      // Si la valeur change ailleurs que dans notre éditeur (changement de page, rechargement),
-      // on réaffiche le contenu. On évite d'écraser la saisie en cours.
       if (prevProps.value !== this.props.value && this.props.value !== this.lastEmitted) {
         this.syncFromProps();
       }
     },
+
     syncFromProps: function () {
       var el = this.editor;
       if (!el) return;
       var html = this.props.value == null ? '' : String(this.props.value);
       if (el.innerHTML !== html) el.innerHTML = html;
     },
+
     exec: function (command, arg) {
       var el = this.editor;
       if (!el) return;
@@ -72,16 +70,18 @@
       }
       this.emit();
     },
+
     emit: function () {
       var el = this.editor;
       if (!el) return;
       this.lastEmitted = el.innerHTML;
       this.props.onChange(this.lastEmitted);
     },
+
     handleInput: function () {
       this.emit();
     },
-    // Mémorise la sélection avant d'ouvrir un sélecteur de couleur.
+
     saveSelection: function () {
       var el = this.editor;
       var sel = window.getSelection();
@@ -89,6 +89,7 @@
       var range = sel.getRangeAt(0);
       if (el.contains(range.commonAncestorContainer)) this.savedRange = range.cloneRange();
     },
+
     restoreSelection: function () {
       var el = this.editor;
       if (!el) return null;
@@ -105,13 +106,11 @@
       sel2.addRange(range);
       return range;
     },
-    // Applique une couleur de texte ou de fond au passage sélectionné.
+
     applyColor: function (kind, color) {
-      // Assurer que l'éditeur a le focus avant de restaurer la sélection
       if (this.editor) this.editor.focus();
       var range = this.restoreSelection();
       if (!range || range.collapsed) {
-        // Fallback : essayer la sélection actuelle
         var sel = window.getSelection();
         if (sel && sel.rangeCount > 0) {
           range = sel.getRangeAt(0);
@@ -138,8 +137,7 @@
       this.savedRange = newRange.cloneRange();
       this.emit();
     },
-    // Rangée de la barre d'outils : une étiquette + les contrôles, séparée par une fine ligne.
-    // Rend l'interface plus lisible en groupant les fonctions par usage.
+
     toolbarSection: function (label, children) {
       var items = [
         h('span', {
@@ -165,8 +163,7 @@
         },
       }, items);
     },
-    // Lit la couleur courante (texte ou fond) au point de départ de la sélection.
-    // Best-effort : renvoie une couleur hex unique représentative, ou null.
+
     detectCurrentColor: function (kind) {
       var el = this.editor;
       if (!el) return null;
@@ -174,41 +171,41 @@
       var node = null;
       if (sel && sel.rangeCount > 0) {
         node = sel.getRangeAt(0).startContainer;
-        if (node.nodeType === 3) node = node.parentElement; // nœud texte -> élément parent
+        if (node.nodeType === 3) node = node.parentElement;
       }
-      // Remonte jusqu'à un élément DOM à l'intérieur de l'éditeur.
       var target = node;
       while (target && target !== el && target.nodeType !== 1) target = target.parentElement;
       if (!target || target.nodeType !== 1) return null;
       var style = window.getComputedStyle(target);
       var raw = (kind === 'background') ? style.backgroundColor : style.color;
-      // Fond transparent : pas de couleur à pré-remplir.
       if (kind === 'background' && /rgba\(0,\s*0,\s*0,\s*0\)/.test(raw)) return null;
       return rgbToHex(raw);
     },
-    // Champ texte et sélecteur de couleur libre, posé à côté du nuancier.
-    // Au focus : pré-remplit avec la couleur actuelle détectée. Entrée : applique la couleur.
-    // Clic sur l'icône « A » ouvre le sélecteur de couleur système.
+
+    // Champ texte hex + sélecteur couleur libre (icône A), posé à côté du nuancier.
+    // Au focus du champ hex : pré-remplit avec la couleur actuelle détectée.
+    // Entrée : applique la couleur. Clic sur l'icône A : ouvre le sélecteur système.
     hexColorField: function (kind, label) {
       var self = this;
-      var title = (kind === 'background')
+      var isBg = (kind === 'background');
+      var title = isBg
         ? 'Couleur de fond exacte : tapez ou collez un code hexadécimal (ex. f3d9ef) ou cliquez sur l\'icône A pour choisir librement.'
         : 'Couleur de texte exacte : tapez ou collez un code hexadécimal (ex. a01f7f) ou cliquez sur l\'icône A pour choisir librement.';
-      
-      var iconStyle = kind === 'background' 
-        ? { fontSize: '14px', color: '#222', fontWeight: 'bold' }
-        : { fontSize: '14px', fontWeight: 'bold', color: '#222' };
-      
+
       return h(
         'span',
-        { style: { display: 'inline-flex', alignItems: 'center', marginRight: '4px', marginBottom: '4px' } },
+        { style: { display: 'inline-flex', alignItems: 'center', gap: '4px', marginRight: '4px', marginBottom: '4px' } },
+
+        // Label "Hex"
         h('span', {
-          style: { fontSize: '11px', color: '#555', marginRight: '5px', whiteSpace: 'nowrap' },
+          style: { fontSize: '11px', color: '#555', whiteSpace: 'nowrap' },
         }, label),
-        // Sélecteur de couleur libre (icône A)
+
+        // Icône A (sélecteur de couleur libre)
         h('div', {
-          className: 'custom-color-picker',
-          title: 'Sélecteur de couleur libre (choisir une couleur exacte)',
+          title: isBg
+            ? 'Couleur de fond libre : choisir une couleur exacte'
+            : 'Couleur de texte libre : choisir une couleur exacte',
           style: {
             width: '24px',
             height: '24px',
@@ -217,49 +214,46 @@
             justifyContent: 'center',
             border: '1px solid #999',
             borderRadius: '3px',
-            background: 'white',
+            background: isBg ? '#f3d9ef' : 'white',
             cursor: 'pointer',
-            marginLeft: '2px',
             position: 'relative',
-            overflow: 'hidden'
+            overflow: 'hidden',
+            fontSize: '14px',
+            fontWeight: 'bold',
+            color: '#222',
+            lineHeight: '1',
+            boxSizing: 'border-box',
+            userSelect: 'none',
           },
-          onClick: function(e) {
+          onClick: function (e) {
             e.stopPropagation();
-            // Ouvrir le sélecteur de couleur système
             var input = document.createElement('input');
             input.type = 'color';
-            input.style.position = 'absolute';
-            input.style.width = '100%';
-            input.style.height = '100%';
-            input.style.opacity = '0';
-            input.style.cursor = 'pointer';
-            
-            // Détecter la couleur actuelle pour pré-remplir
+            input.style.cssText = 'position:absolute;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0;';
             var current = self.detectCurrentColor(kind);
             if (current) input.value = current;
-            
-            input.onchange = function() {
+            input.onchange = function () {
               var hex = normalizeHex(input.value);
-              if (hex) {
-                self.applyColor(kind, hex);
-                // Mettre à jour le champ hexadécimal
-                var hexInput = e.target.parentElement.parentElement.querySelector('input[type="text"]');
-                if (hexInput) hexInput.value = hex;
-              }
+              if (hex) self.applyColor(kind, hex);
+              input.remove();
             };
-            
             document.body.appendChild(input);
             input.click();
-            document.body.removeChild(input);
           }
-        }, 
-          // Icône A stylisée selon le type de couleur
-          kind === 'background' 
-            ? h('span', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%', background: '#f3d9ef', fontSize: '14px', fontWeight: 'bold', color: '#222' } }, 'A')
-            : h('span', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: '1' } }, 
-                h('span', { style: { fontSize: '14px', fontWeight: 'bold', color: '#222' } }, 'A'),
-                h('span', { style: { width: '14px', height: '3px', background: '#ea39c1', borderRadius: '2px', marginTop: '-1px' } })
+        }, isBg
+          ? h('span', null, 'A')
+          : h('span', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: '1' } },
+              h('span', null, 'A'),
+              h('span', {
+                style: {
+                  width: '14px', height: '3px',
+                  background: '#ea39c1', borderRadius: '2px',
+                  marginTop: '1px',
+                },
+              })
+            )
         ),
+
         // Champ hexadécimal
         h('input', {
           type: 'text',
@@ -284,26 +278,26 @@
           },
           style: {
             width: '75px',
-            padding: '5px 8px',
+            background: '#fff',
             border: '1px solid #c9c9c9',
             borderRadius: '4px',
-            fontFamily: 'monospace',
-            fontSize: '12px',
-            background: '#fff',
             color: '#222',
+            fontSize: '12px',
+            fontFamily: 'monospace',
+            padding: '5px 8px',
             boxSizing: 'border-box',
           },
         })
       );
     },
+
     // Palette de pastilles cliquables avec les couleurs du site.
-    // Une icône distingue les deux rangées : "A" pour le texte, "A" surligné pour le fond.
     colorPalette: function (kind) {
       var self = this;
       var isBg = (kind === 'background');
       var rowTitle = isBg
         ? 'Couleurs du site pour le fond (surlignage). Cliquez sur une pastille pour l\'appliquer à la sélection.'
-        : 'Couleurs du site pour le texte. Cliquez sur une pastille pour la appliquer à la sélection.';
+        : 'Couleurs du site pour le texte. Cliquez sur une pastille pour l\'appliquer à la sélection.';
       var rowIcon = isBg
         ? h('span', {
             title: 'Couleur de fond (surlignage)',
@@ -341,7 +335,10 @@
           }));
       return h(
         'span',
-        { title: rowTitle, style: { display: 'inline-flex', alignItems: 'center', gap: '2px', marginRight: '6px', marginBottom: '4px' } },
+        {
+          title: rowTitle,
+          style: { display: 'inline-flex', alignItems: 'center', gap: '2px', marginRight: '6px', marginBottom: '4px' },
+        },
         rowIcon,
         SITE_COLORS.map(function (c) {
           return h('button', {
@@ -363,11 +360,12 @@
               height: '22px',
               cursor: 'pointer',
               padding: '0',
-            }
+            },
           });
         })
       );
     },
+
     fontSelect: function () {
       var self = this;
       var fonts = [
@@ -386,7 +384,7 @@
           onFocus: function () { self.saveSelection(); },
           onChange: function (e) {
             self.exec('fontName', e.target.value);
-            e.target.value = ''; // Reset pour permettre re-sélection de la même police
+            e.target.value = '';
           },
           style: {
             background: '#fff',
@@ -407,6 +405,7 @@
         })
       );
     },
+
     fontSizeSelect: function () {
       var self = this;
       var sizes = [
@@ -425,7 +424,7 @@
           onFocus: function () { self.saveSelection(); },
           onChange: function (e) {
             self.exec('fontSize', e.target.value);
-            e.target.value = ''; // Reset pour permettre re-sélection
+            e.target.value = '';
           },
           style: {
             background: '#fff',
@@ -446,6 +445,7 @@
         })
       );
     },
+
     button: function (label, title, command, arg) {
       var self = this;
       return h(
@@ -470,26 +470,96 @@
             padding: '7px 9px',
             marginRight: '4px',
             marginBottom: '4px',
-            boxSizing: 'border-box',
           },
         },
         label
       );
     },
+
     render: function () {
       var self = this;
       return h(
         'div',
         { className: this.props.classNameWrapper },
+        // Barre d'outils
         h(
           'div',
-          { ref: function (el) { self.editor = el; }, contentEditable: true, suppressContentEditableWarning: true, className: 'html-widget-editor', onInput: this.handleInput, onBlur: this.handleInput, spellCheck: true, style: { background: '#fff', border: '1px solid #c9c9c9', borderRadius: '4px', color: '#222', lineHeight: '1.6', minHeight: '180px', overflowY: 'auto', padding: '14px' } },
-          this.props.value || ''
-        )
+          {
+            style: {
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '2px',
+              marginBottom: '8px',
+            },
+          },
+          this.toolbarSection('Mise en forme', [
+            this.button('G', 'Gras', 'bold'),
+            this.button('I', 'Italique', 'italic'),
+            this.button('U', 'Souligné', 'underline'),
+            this.button('• Liste', 'Liste à puces', 'insertUnorderedList'),
+            this.button('1. Liste', 'Liste numérotée', 'insertOrderedList'),
+            this.button('H3', 'Titre de section', 'formatBlock', 'H3'),
+            this.button('H4', 'Sous-titre', 'formatBlock', 'H4'),
+            this.button('Titre normal', 'Revenir au texte normal', 'formatBlock', 'P')
+          ]),
+          this.toolbarSection('Police', [
+            this.fontSelect(),
+            this.fontSizeSelect()
+          ]),
+          this.toolbarSection('Couleur du texte', [
+            this.colorPalette('text'),
+            this.hexColorField('text', 'Hex')
+          ]),
+          this.toolbarSection('Couleur du fond', [
+            this.colorPalette('background'),
+            this.hexColorField('background', 'Hex')
+          ]),
+          h('div', {
+            style: {
+              fontSize: '10px',
+              color: '#9a9a9a',
+              lineHeight: '1.4',
+              padding: '2px 0 0',
+            },
+          }, 'Astuce — Les pastilles sont les couleurs du site (cliquer pour appliquer). Le champ « Hex » permet de coller un code hexadécimal exact (ex. #a01f7f) puis Entrée. L\'icône A ouvre un sélecteur de couleur libre.')
+        ),
+        // Éditeur
+        h('div', {
+          ref: function (el) {
+            self.editor = el;
+          },
+          contentEditable: true,
+          suppressContentEditableWarning: true,
+          className: 'html-widget-editor',
+          onInput: this.handleInput,
+          onBlur: this.handleInput,
+          spellCheck: true,
+          style: {
+            background: '#fff',
+            border: '1px solid #c9c9c9',
+            borderRadius: '4px',
+            color: '#222',
+            lineHeight: '1.6',
+            minHeight: '180px',
+            overflowY: 'auto',
+            padding: '14px',
+          },
+        })
       );
     },
   });
+
+  // Aperçu : affiche le HTML enregistré (pas éditable) pour la vue "lecture".
+  var HtmlPreview = createClass({
+    render: function () {
+      return h('div', {
+        dangerouslySetInnerHTML: { __html: this.props.value == null ? '' : String(this.props.value) },
+      });
+    },
+  });
+
   CMS.registerWidget('html', HtmlControl, HtmlPreview);
+
   // Charger dynamiquement les couleurs du site depuis style.css pour alimenter la palette
   try {
     fetch('../style.css')
@@ -503,15 +573,16 @@
             var norm = normalizeHex(hex);
             if (norm && !seen[norm]) {
               seen[norm] = true;
-            unique.push({ label: 'Couleur CSS', value: norm });
+              unique.push({ label: 'Couleur CSS', value: norm });
+            }
           });
           if (unique.length > 3) {
-            var primary = unique.filter(function(c) { return c.value === '#a01f7f'; });
-            var others = unique.filter(function(c) { return c.value !== '#a01f7f'; });
+            var primary = unique.filter(function (c) { return c.value === '#a01f7f'; });
+            var others = unique.filter(function (c) { return c.value !== '#a01f7f'; });
             SITE_COLORS = primary.concat(others.slice(0, 7));
           }
         }
       })
       .catch(function () { /* fallback sur la palette par défaut */ });
-  } catch (e) {}
+  } catch (e) { /* non bloquant */ }
 })();
