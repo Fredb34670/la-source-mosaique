@@ -31,6 +31,65 @@
   --shadow-medium: 0 4px 16px rgba(200, 144, 200, 0.25);
 }
 
+/* Ajout de styles pour le sélecteur de couleur libre */
+.custom-color-picker {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #999;
+  border-radius: 3px;
+  background: white;
+  cursor: pointer;
+  margin-left: 2px;
+  overflow: hidden;
+}
+
+.custom-color-picker input[type="color"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.icon-text-color {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.icon-text-color .letter {
+  font-size: 14px;
+  font-weight: bold;
+  color: #222;
+}
+
+.icon-text-color .bar {
+  width: 14px;
+  height: 3px;
+  background: #ea39c1;
+  border-radius: 2px;
+  margin-top: -1px;
+}
+
+.icon-bg-color {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: #f3d9ef;
+  font-size: 14px;
+  font-weight: bold;
+  color: #222;
+}
+
 /* Reset & base */
 * {
   box-sizing: border-box;

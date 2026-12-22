@@ -48,7 +48,6 @@
       }
       this.syncFromProps();
     },
-
     componentDidUpdate: function (prevProps) {
       // Si la valeur change ailleurs que dans notre éditeur (changement de page, rechargement),
       // on réaffiche le contenu. On évite d'écraser la saisie en cours.
@@ -56,14 +55,12 @@
         this.syncFromProps();
       }
     },
-
     syncFromProps: function () {
       var el = this.editor;
       if (!el) return;
       var html = this.props.value == null ? '' : String(this.props.value);
       if (el.innerHTML !== html) el.innerHTML = html;
     },
-
     exec: function (command, arg) {
       var el = this.editor;
       if (!el) return;
@@ -75,18 +72,15 @@
       }
       this.emit();
     },
-
     emit: function () {
       var el = this.editor;
       if (!el) return;
       this.lastEmitted = el.innerHTML;
       this.props.onChange(this.lastEmitted);
     },
-
     handleInput: function () {
       this.emit();
     },
-
     // Mémorise la sélection avant d'ouvrir un sélecteur de couleur.
     saveSelection: function () {
       var el = this.editor;
@@ -95,7 +89,6 @@
       var range = sel.getRangeAt(0);
       if (el.contains(range.commonAncestorContainer)) this.savedRange = range.cloneRange();
     },
-
     restoreSelection: function () {
       var el = this.editor;
       if (!el) return null;
@@ -112,7 +105,6 @@
       sel2.addRange(range);
       return range;
     },
-
     // Applique une couleur de texte ou de fond au passage sélectionné.
     applyColor: function (kind, color) {
       // Assurer que l'éditeur a le focus avant de restaurer la sélection
@@ -146,7 +138,6 @@
       this.savedRange = newRange.cloneRange();
       this.emit();
     },
-
     // Rangée de la barre d'outils : une étiquette + les contrôles, séparée par une fine ligne.
     // Rend l'interface plus lisible en groupant les fonctions par usage.
     toolbarSection: function (label, children) {
@@ -174,7 +165,6 @@
         },
       }, items);
     },
-
     // Lit la couleur courante (texte ou fond) au point de départ de la sélection.
     // Best-effort : renvoie une couleur hex unique représentative, ou null.
     detectCurrentColor: function (kind) {
@@ -196,20 +186,81 @@
       if (kind === 'background' && /rgba\(0,\s*0,\s*0,\s*0\)/.test(raw)) return null;
       return rgbToHex(raw);
     },
-
-    // Champ texte de saisie hexadécimale, posé à côté du nuancier.
+    // Champ texte et sélecteur de couleur libre, posé à côté du nuancier.
     // Au focus : pré-remplit avec la couleur actuelle détectée. Entrée : applique la couleur.
+    // Clic sur l'icône « A » ouvre le sélecteur de couleur système.
     hexColorField: function (kind, label) {
       var self = this;
       var title = (kind === 'background')
-        ? 'Couleur de fond exacte : tapez ou collez un code hexadécimal (ex. f3d9ef) puis appuyez sur Entrée'
-        : 'Couleur de texte exacte : tapez ou collez un code hexadécimal (ex. a01f7f) puis appuyez sur Entrée';
+        ? 'Couleur de fond exacte : tapez ou collez un code hexadécimal (ex. f3d9ef) ou cliquez sur l\'icône A pour choisir librement.'
+        : 'Couleur de texte exacte : tapez ou collez un code hexadécimal (ex. a01f7f) ou cliquez sur l\'icône A pour choisir librement.';
+      
+      var iconStyle = kind === 'background' 
+        ? { fontSize: '14px', color: '#222', fontWeight: 'bold' }
+        : { fontSize: '14px', fontWeight: 'bold', color: '#222' };
+      
       return h(
         'span',
         { style: { display: 'inline-flex', alignItems: 'center', marginRight: '4px', marginBottom: '4px' } },
         h('span', {
           style: { fontSize: '11px', color: '#555', marginRight: '5px', whiteSpace: 'nowrap' },
         }, label),
+        // Sélecteur de couleur libre (icône A)
+        h('div', {
+          className: 'custom-color-picker',
+          title: 'Sélecteur de couleur libre (choisir une couleur exacte)',
+          style: {
+            width: '24px',
+            height: '24px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            border: '1px solid #999',
+            borderRadius: '3px',
+            background: 'white',
+            cursor: 'pointer',
+            marginLeft: '2px',
+            position: 'relative',
+            overflow: 'hidden'
+          },
+          onClick: function(e) {
+            e.stopPropagation();
+            // Ouvrir le sélecteur de couleur système
+            var input = document.createElement('input');
+            input.type = 'color';
+            input.style.position = 'absolute';
+            input.style.width = '100%';
+            input.style.height = '100%';
+            input.style.opacity = '0';
+            input.style.cursor = 'pointer';
+            
+            // Détecter la couleur actuelle pour pré-remplir
+            var current = self.detectCurrentColor(kind);
+            if (current) input.value = current;
+            
+            input.onchange = function() {
+              var hex = normalizeHex(input.value);
+              if (hex) {
+                self.applyColor(kind, hex);
+                // Mettre à jour le champ hexadécimal
+                var hexInput = e.target.parentElement.parentElement.querySelector('input[type="text"]');
+                if (hexInput) hexInput.value = hex;
+              }
+            };
+            
+            document.body.appendChild(input);
+            input.click();
+            document.body.removeChild(input);
+          }
+        }, 
+          // Icône A stylisée selon le type de couleur
+          kind === 'background' 
+            ? h('span', { style: { display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%', background: '#f3d9ef', fontSize: '14px', fontWeight: 'bold', color: '#222' } }, 'A')
+            : h('span', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', lineHeight: '1' } }, 
+                h('span', { style: { fontSize: '14px', fontWeight: 'bold', color: '#222' } }, 'A'),
+                h('span', { style: { width: '14px', height: '3px', background: '#ea39c1', borderRadius: '2px', marginTop: '-1px' } })
+        ),
+        // Champ hexadécimal
         h('input', {
           type: 'text',
           placeholder: '#hex',
@@ -232,20 +283,19 @@
             }
           },
           style: {
-            width: '80px',
-            background: '#fff',
+            width: '75px',
+            padding: '5px 8px',
             border: '1px solid #c9c9c9',
             borderRadius: '4px',
-            color: '#222',
-            fontSize: '13px',
             fontFamily: 'monospace',
-            padding: '6px 8px',
+            fontSize: '12px',
+            background: '#fff',
+            color: '#222',
             boxSizing: 'border-box',
           },
         })
       );
     },
-
     // Palette de pastilles cliquables avec les couleurs du site.
     // Une icône distingue les deux rangées : "A" pour le texte, "A" surligné pour le fond.
     colorPalette: function (kind) {
@@ -318,7 +368,6 @@
         })
       );
     },
-
     fontSelect: function () {
       var self = this;
       var fonts = [
@@ -330,7 +379,6 @@
         { value: 'Tahoma', label: 'Tahoma', style: 'Tahoma, Geneva, sans-serif' },
         { value: 'Courier New', label: 'Courier New', style: '"Courier New", Courier, monospace' },
       ];
-
       return h(
         'select',
         {
@@ -359,7 +407,6 @@
         })
       );
     },
-
     fontSizeSelect: function () {
       var self = this;
       var sizes = [
@@ -371,7 +418,6 @@
         { value: '6', label: 'Très grand (32px)', px: '32px' },
         { value: '7', label: 'Énorme (48px)', px: '48px' },
       ];
-
       return h(
         'select',
         {
@@ -400,7 +446,6 @@
         })
       );
     },
-
     button: function (label, title, command, arg) {
       var self = this;
       return h(
@@ -425,94 +470,26 @@
             padding: '7px 9px',
             marginRight: '4px',
             marginBottom: '4px',
+            boxSizing: 'border-box',
           },
         },
         label
       );
     },
-
     render: function () {
       var self = this;
-
       return h(
         'div',
         { className: this.props.classNameWrapper },
         h(
           'div',
-          {
-            style: {
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '2px',
-              marginBottom: '8px',
-            },
-          },
-          this.toolbarSection('Mise en forme', [
-            this.button('G', 'Gras', 'bold'),
-            this.button('I', 'Italique', 'italic'),
-            this.button('U', 'Souligné', 'underline'),
-            this.button('• Liste', 'Liste à puces', 'insertUnorderedList'),
-            this.button('1. Liste', 'Liste numérotée', 'insertOrderedList'),
-            this.button('H3', 'Titre de section', 'formatBlock', 'H3'),
-            this.button('H4', 'Sous-titre', 'formatBlock', 'H4'),
-            this.button('Titre normal', 'Revenir au texte normal', 'formatBlock', 'P')
-          ]),
-          this.toolbarSection('Police', [
-            this.fontSelect(),
-            this.fontSizeSelect()
-          ]),
-          this.toolbarSection('Couleur du texte', [
-            this.colorPalette('text'),
-            this.hexColorField('text', 'Hex')
-          ]),
-          this.toolbarSection('Couleur du fond', [
-            this.colorPalette('background'),
-            this.hexColorField('background', 'Hex')
-          ]),
-          h('div', {
-            style: {
-              fontSize: '10px',
-              color: '#9a9a9a',
-              lineHeight: '1.4',
-              padding: '2px 0 0',
-            },
-          }, 'Astuce — les pastilles sont les couleurs du site (cliquer pour appliquer). Le champ « Hex » permet d\'utiliser n\'importe quelle couleur exacte : collez son code hexadécimal (ex. #a01f7f) puis appuyez sur Entrée.')
-        ),
-        h('div', {
-          ref: function (el) {
-            self.editor = el;
-          },
-          contentEditable: true,
-          suppressContentEditableWarning: true,
-          className: 'html-widget-editor',
-          onInput: this.handleInput,
-          onBlur: this.handleInput,
-          spellCheck: true,
-          style: {
-            background: '#fff',
-            border: '1px solid #c9c9c9',
-            borderRadius: '4px',
-            color: '#222',
-            lineHeight: '1.6',
-            minHeight: '180px',
-            overflowY: 'auto',
-            padding: '14px',
-          },
-        })
+          { ref: function (el) { self.editor = el; }, contentEditable: true, suppressContentEditableWarning: true, className: 'html-widget-editor', onInput: this.handleInput, onBlur: this.handleInput, spellCheck: true, style: { background: '#fff', border: '1px solid #c9c9c9', borderRadius: '4px', color: '#222', lineHeight: '1.6', minHeight: '180px', overflowY: 'auto', padding: '14px' } },
+          this.props.value || ''
+        )
       );
     },
   });
-
-  var HtmlPreview = createClass({
-    render: function () {
-      return h('div', {
-        dangerouslySetInnerHTML: { __html: this.props.value == null ? '' : String(this.props.value) },
-      });
-    },
-  });
-
   CMS.registerWidget('html', HtmlControl, HtmlPreview);
-
   // Charger dynamiquement les couleurs du site depuis style.css pour alimenter la palette
   try {
     fetch('../style.css')
@@ -520,22 +497,18 @@
       .then(function (css) {
         var matches = css.match(/#[0-9a-fA-F]{3,6}/g);
         if (matches && matches.length) {
-          // Filtrer et garder les couleurs uniques pertinentes
           var seen = {};
           var unique = [];
           matches.forEach(function (hex) {
             var norm = normalizeHex(hex);
             if (norm && !seen[norm]) {
               seen[norm] = true;
-              unique.push({ label: 'Couleur CSS', value: norm });
-            }
+            unique.push({ label: 'Couleur CSS', value: norm });
           });
-          // Si on trouve des couleurs, on enrichit ou remplace SITE_COLORS
           if (unique.length > 3) {
-            // On garde le violet principal en premier s'il y est
             var primary = unique.filter(function(c) { return c.value === '#a01f7f'; });
             var others = unique.filter(function(c) { return c.value !== '#a01f7f'; });
-            SITE_COLORS = primary.concat(others.slice(0, 7)); // max 8 pastilles
+            SITE_COLORS = primary.concat(others.slice(0, 7));
           }
         }
       })

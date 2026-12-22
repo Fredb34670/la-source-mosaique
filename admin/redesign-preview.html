@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proposition Redesign Toolbar V3 - La Source Mosaïque</title>
+    <style>
+        :root {
+            --primary: #a01f7f;
+            --primary-light: #f3d9ef;
+            --text: #4a3d4a;
+            --border: #e8d8e8;
+            --bg-panel: #fdfbfd;
+        }
+
+        body {
+            font-family: Georgia, serif;
+            background-color: #f5f0f5;
+            padding: 40px;
+            color: var(--text);
+        }
+
+        .preview-container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(160, 31, 127, 0.1);
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-style: italic;
+            color: var(--primary);
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        .explanation {
+            background: #fff8fc;
+            border: 1px dashed var(--primary);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .explanation strong { color: var(--primary); }
+
+        /* TOOLBAR STYLES */
+        .toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: var(--bg-panel);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(232, 216, 232, 0.5);
+        }
+
+        .toolbar-group:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .group-label {
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #8a7a8a;
+            width: 130px;
+            flex-shrink: 0;
+            letter-spacing: 0.5px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        button, select {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 10px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text);
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* Color palette styles */
+        .palette {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .swatch {
+            width: 18px;
+            height: 24px;
+            border-radius: 3px;
+            border: 1px solid #999;
+            cursor: pointer;
+            padding: 0;
+            flex-shrink: 0;
+        }
+
+        /* Custom color picker button (Libre) */
+        .custom-color-picker {
+            position: relative;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #999;
+            border-radius: 3px;
+            background: white;
+            cursor: pointer;
+            margin-left: 4px;
+            overflow: hidden;
+        }
+
+        .custom-color-picker input[type="color"] {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* Icon styling to match the user image */
+        .icon-text-color {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1;
+        }
+        .icon-text-color .letter {
+            font-size: 14px;
+            font-weight: bold;
+            color: #222;
+        }
+        .icon-text-color .bar {
+            width: 14px;
+            height: 3px;
+            background: #ea39c1;
+            border-radius: 2px;
+            margin-top: -1px;
+        }
+
+        .icon-bg-color {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            background: #f3d9ef;
+            font-size: 14px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .hex-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 10px;
+            padding-left: 10px;
+            border-left: 1px solid var(--border);
+        }
+
+        .hex-input {
+            width: 75px;
+            padding: 5px 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .small-label {
+            font-size: 10px;
+            color: #8a7a8a;
+            text-transform: uppercase;
+        }
+
+        .hint {
+            font-size: 11px;
+            font-style: italic;
+            color: #8a7a8a;
+            margin-top: 10px;
+        }
+
+        .editor-mock {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 150px;
+            background: white;
+            line-height: 1.7;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="preview-container">
+    <h1>Nouvel éditeur ergonomique V3</h1>
+
+    <div class="explanation">
+        <strong>🎨 Intégration des icônes "Libre"</strong><br>
+        Les boutons de sélection libre utilisent maintenant les icônes de référence pour le texte (A souligné) et le fond (A encadré), avec les mêmes dimensions que les pastilles du site pour une grille parfaite.
+    </div>
+
+    <div class="toolbar">
+        <!-- Groupe Mise en Forme -->
+        <div class="toolbar-group">
+            <div class="group-label">Mise en forme</div>
+            <div class="controls">
+                <button><strong>G</strong></button>
+                <button><em>I</em></button>
+                <button><u>U</u></button>
+                <button>• Liste</button>
+                <button>1. Liste</button>
+                <button>H3</button>
+                <button>H4</button>
+                <button>Texte normal</button>
+            </div>
+        </div>
+
+        <!-- Groupe Couleur Texte -->
+        <div class="toolbar-group">
+            <div class="group-label">Couleur texte</div>
+            <div class="controls">
+                <div class="palette">
+                    <button class="swatch" style="background: #a01f7f;"></button>
+                    <button class="swatch" style="background: #4a3d4a;"></button>
+                    <button class="swatch" style="background: #d4a5d4;"></button>
+                    
+                    <!-- Bouton Libre Texte -->
+                    <div class="custom-color-picker" title="Couleur libre (texte)">
+                        <div class="icon-text-color">
+                            <span class="letter">A</span>
+                            <span class="bar"></span>
+                        </div>
+                        <input type="color" value="#ea39c1">
+                    </div>
+                </div>
+                
+                <div class="hex-container">
+                    <div style="display:flex; flex-direction:column; align-items:center;">
+                        <span class="small-label">Hex</span>
+                        <input type="text" class="hex-input" value="#a01f7f">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Groupe Couleur Fond -->
+        <div class="toolbar-group">
+            <div class="group-label">Couleur fond</div>
+            <div class="controls">
+                <div class="palette">
+                    <button class="swatch" style="background: #f3d9ef;"></button>
+                    <button class="swatch" style="background: #ffffff;"></button>
+                    <button class="swatch" style="background: #d4a5d4;"></button>
+
+                    <!-- Bouton Libre Fond -->
+                    <div class="custom-color-picker" title="Couleur libre (fond)">
+                        <div class="icon-bg-color">A</div>
+                        <input type="color" value="#f3d9ef">
+                    </div>
+                </div>
+
+                <div class="hex-container">
+                    <div style="display:flex; flex-direction:column; align-items:center;">
+                        <span class="small-label">Hex</span>
+                        <input type="text" class="hex-input" placeholder="#hex">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="editor-mock" contenteditable="true">
+        Cliquez sur les icônes "A" à droite des couleurs pour ouvrir le sélecteur libre de votre système.
+    </div>
+</div>
+
+</body>
+</html>
