@@ -82,6 +82,10 @@
       this.emit();
     },
 
+    handleInput: function () {
+      this.emit();
+    },
+
     saveSelection: function () {
       var el = this.editor;
       var sel = window.getSelection();
@@ -117,24 +121,9 @@
         }
       }
       if (!range || range.collapsed) return;
-      var span = document.createElement('span');
-      if (kind === 'background') {
-        span.style.backgroundColor = color;
-      } else {
-        span.style.color = color;
-      }
-      try {
-        range.surroundContents(span);
-      } catch (e) {
-        span.appendChild(range.extractContents());
-        range.insertNode(span);
-      }
-      var sel2 = window.getSelection();
-      sel2.removeAllRanges();
-      var newRange = document.createRange();
-      newRange.selectNodeContents(span);
-      sel2.addRange(newRange);
-      this.savedRange = newRange.cloneRange();
+
+      // Utilisation de execCommand pour une meilleure compatibilité avec le CMS
+      document.execCommand('foreColor', false, color);
       this.emit();
     },
 
