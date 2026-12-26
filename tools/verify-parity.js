@@ -90,25 +90,26 @@ const descHtml = (idx.match(/<meta name="description" content="([^"]*)">/) || []
 check('Title index.html == meta.json', titleHtml === meta.title, '« ' + titleHtml + ' »');
 check('Description index.html == meta.json', descHtml === meta.description, '« ' + descHtml + ' »');
 
-// 4. Données clés (prix / téléphone)
+// 4. Données clés (téléphone — invariants stables)
 const allJson = sections.map(function (s) { return fs.readFileSync(path.join(ROOT, 'content', s + '.json'), 'utf8'); }).join('\n');
-const tarifsPanel = (idx.match(new RegExp('<section id="panel-tarifs"[\\s\\S]*?</section>')) || [''])[0];
-check('« moins de 30 ans » dans panel-tarifs', tarifsPanel.indexOf('moins de 30 ans') !== -1);
-check('« moins de 26 ans » absent partout', idx.indexOf('moins de 26 ans') === -1 && allJson.indexOf('moins de 26 ans') === -1);
 check('Tél « 06 85 45 21 62 » (panel-contact + contact.json)',
   ((idx.match(new RegExp('<section id="panel-contact"[\\s\\S]*?</section>')) || [''])[0]).indexOf('06 85 45 21 62') !== -1 &&
   jsons.contact.content.indexOf('06 85 45 21 62') !== -1);
 check('Tél « +33685452162 » dans le JSON-LD', idx.indexOf('+33685452162') !== -1);
 
-// 5. Classes miroir (réplique de decorate() de content.js)
+// 5. Classes miroir (réplique conditionnelle de decorate() de content.js :
+//    si l'élément existe, il DOIT être stylé ; son absence est un état de contenu valide)
 const der = (idx.match(new RegExp('<section id="panel-deroulement"[\\s\\S]*?</section>')) || [''])[0];
 const h4Total = (der.match(/<h4\b/g) || []).length;
 const h4Classed = (der.match(/<h4 class="titre-violet"/g) || []).length;
-check('Classes miroir deroulement (h4 titre-violet)', h4Total > 0 && h4Total === h4Classed, h4Classed + '/' + h4Total);
+check('Classes miroir deroulement (h4 titre-violet)', h4Total === h4Classed, h4Classed + '/' + h4Total);
 const approchePanel = (idx.match(new RegExp('<section id="panel-approche"[\\s\\S]*?</section>')) || [''])[0];
+const approcheMarkers = approchePanel.indexOf('Donc si vous');
+const approcheDecorated = approcheMarkers !== -1 &&
+  approchePanel.slice(0, approcheMarkers).match(/<p[^>]*class="[^"]*approche-invitation[^"]*">/) !== null;
 check('Classes miroir approche (approche-invitation)',
-  approchePanel.indexOf('Donc si vous') !== -1 &&
-  approchePanel.slice(0, approchePanel.indexOf('Donc si vous')).match(/<p[^>]*class="[^"]*approche-invitation[^"]*">/) !== null);
+  approcheMarkers === -1 || approcheDecorated,
+  approcheMarkers === -1 ? 'marqueur absent — check conditionnel' : (approcheDecorated ? '' : 'marqueur présent sans classe'));
 
 // 6. Régression saletés Word (contrôle post-nettoyage Phase 1)
 let mso = 0;

@@ -102,6 +102,41 @@ function mirrorDecorate(section, html) {
   const addClass = (marker, cls) => {
     if (out.indexOf(marker) === -1) return out;
     if (out.indexOf(marker, out.indexOf(marker) + 1) !== -1) {
+      console.error('ABORT: marqueur « ' + marker + ' » non unique dans ' + section + '.');
+      process.exit(1);
+    }
+    const i = out.indexOf(marker);
+    const pStart = out.lastIndexOf('<p', i);
+    if (pStart === -1) { console.error('ABORT: pas de <p> avant « ' + marker + ' » dans ' + section + '.json.'); process.exit(1); }
+    const tagEnd = out.indexOf('>', pStart);
+    const tag = out.slice(pStart, tagEnd + 1);
+    const newTag = /class="[^"]*"/.test(tag)
+      ? tag.replace(/class="([^"]*)"/, 'class="$1 ' + cls + '"')
+      : tag.replace('<p', '<p class="' + cls + '"');
+    return out.slice(0, pStart) + newTag + out.slice(tagEnd + 1);
+  };
+  if (section === 'approche') out = addClass('Donc si vous', 'approche-invitation');
+  if (section === 'pourqui') out = addClass('Bonne nouvelle', 'bonne-nouvelle');
+  if (section === 'tarifs') out = addClass('Attention', 'tarif-avertissement');
+  return out;
+}
+
+// --- 2) Les 6 autres panneaux : remplacement de la zone h2 → </section> ---
+function mirrorDecorate(section, html) {
+  let out = html;
+  if (section === 'deroulement') {
+    const n4 = (out.match(/<h4\b/g) || []).length, n4bare = (out.match(/<h4>/g) || []).length;
+    const n3 = (out.match(/<h3\b/g) || []).length, n3bare = (out.match(/<h3>/g) || []).length;
+    if (n4 !== n4bare || n3 !== n3bare) {
+      console.error('ABORT: deroulement.json contient des <h3>/<h4> avec attributs — le miroir des classes ne les gère pas. Nettoyer le JSON (balises nues).');
+      process.exit(1);
+    }
+    out = out.replace(/<h4>/g, '<h4 class="titre-violet">').replace(/<h3>/g, '<h3 class="titre-violet titre-violet-normal">');
+  }
+  // Ajoute une classe au <p> contenant un marqueur de texte (réplique de decorate() de content.js)
+  const addClass = (marker, cls) => {
+    if (out.indexOf(marker) === -1) return out;
+    if (out.indexOf(marker, out.indexOf(marker) + 1) !== -1) {
       console.error('ABORT: marqueur « ' + marker + ' » non unique dans ' + section + '.json.');
       process.exit(1);
     }
