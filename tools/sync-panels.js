@@ -24,6 +24,7 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
+const cleanHtml = require('./html-cleaner');
 
 let idx = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 
@@ -38,7 +39,12 @@ const jsons = {};
 for (const s of ['accueil', 'pourqui', 'deroulement', 'approche', 'tarifs', 'activites', 'contact']) {
   const p = path.join(ROOT, 'content', s + '.json');
   try {
-    jsons[s] = JSON.parse(fs.readFileSync(p, 'utf8'));
+    const data = JSON.parse(fs.readFileSync(p, 'utf8'));
+    // Nettoie automatiquement les champs HTML des scories Word au vol
+    if (data.hero_intro) data.hero_intro = cleanHtml(data.hero_intro);
+    if (data.details) data.details = cleanHtml(data.details);
+    if (data.content) data.content = cleanHtml(data.content);
+    jsons[s] = data;
   } catch (e) {
     console.error('ABORT: ' + p + ' invalide — ' + e.message);
     process.exit(1);
