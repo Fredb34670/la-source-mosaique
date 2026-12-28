@@ -72,6 +72,20 @@ collections:
           - { label: "Titre", name: "title", widget: "string" }
           - { label: "Contenu", name: "content", widget: "html", hint: "Évitez le collage direct depuis Word : il gonfle les fichiers et le rendu dérive." }
 
+      - name: "cgu"
+        label: "Conditions Générales"
+        file: "content/cgu.json"
+        fields:
+          - { label: "Titre", name: "title", widget: "string" }
+          - { label: "Contenu", name: "content", widget: "html", hint: "Évitez le collage direct depuis Word : il gonfle les fichiers et le rendu dérive." }
+
+      - name: "mentions"
+        label: "Mentions Légales"
+        file: "content/mentions.json"
+        fields:
+          - { label: "Titre", name: "title", widget: "string" }
+          - { label: "Contenu", name: "content", widget: "html", hint: "Évitez le collage direct depuis Word : il gonfle les fichiers et le rendu dérive." }
+
   - name: "reglages"
     label: "Réglages du site"
     files:

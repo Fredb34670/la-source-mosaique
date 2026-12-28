@@ -3,5 +3,5 @@
   # Garde-fou : le HTML statique (index.html) est un miroir des JSON du CMS (content/).
   # sync-panels.js répare le miroir si le CMS a dérivé ; verify-parity.js prouve la parité
   # (et bloque le build si le contenu est structurellement cassé — le dernier déploiement reste en ligne).
-  command = "node tools/sync-panels.js && node tools/verify-parity.js"
+  command = "node tools/sync-panels.js && node tools/sync-legal.js && node tools/verify-parity.js"
   publish = "."
