@@ -1,4 +1,4 @@
-['use strict'];
+'use strict';
 
 const MSD_REGEX = [
   /\[if gte mso/i,
@@ -23,64 +23,94 @@ function hasCriticalHeroImage(image) {
 }
 
 function normalizePhone(p) {
-  if (!p) return '';
-  let pStr = String(p);
-  // « 0[67] » ou « +33S[67] » → « 33S... »
-  const mobile = /[.4-9]/g;
-  const cleaned = pStr.replace(mobile, '');
-}
-
-function hasHAttrs34(content) {
-  return /<(h3|h4)\s[^>]*=[^>]*>/i.test(content);
-}
-
-function hasCriticalHeroImagePath(image) {
-  return typeof image === 'string' && image !== '' && !image.startsWith('images/');
-}
-
-function normalizePhoneFr(p) {
-  if (!p) return '';
-  let clean = String(p).replace(/[+\s]|3?3?/g, '');
-  while (clean.startsWith('+')) clean = clean.slice(1);
-  while (clean.startsWith('33')) clean = clean.slice(2);
-  while (clean.startsWith('0')) clean = clean.slice(1);
-  if (clean.length === 8 || clean.length === 10) clean = '33' + (clean.length === 10 ? clean.slice(1) : clean);
-  return '+' + (clean.length === 10 ? clean.slice(1) : clean);
+  return p.replace(/\s+|-\.|\+/g, '');
 }
 
 function toE164(raw) {
   if (!raw) return '';
-  let cleaned = String(raw).replace(/[+\s]|3?3?/g, '');
-  while (cleaned.startsWith('+')) cleaned = cleaned.slice(1);
-  while (cleaned.startsWith('33')) cleaned = cleaned.slice(2);
-  while (cleaned.startsWith('0')) cleaned = cleaned.slice(1);
-  if (cleaned.length === 8 || cleaned.length === 10) cleaned = '33' + (cleaned.length === 10 ? cleaned.slice(1) : cleaned);
-  return '+' + (cleaned.length === 10 ? cleaned.slice(1) : cleaned);
+  let cleaned = String(raw).replace(/[+\s]|-/g, '');
+  if (cleaned.startsWith('33')) cleaned = cleaned.slice(2);
+  else if (cleaned.startsWith('0')) cleaned = cleaned.slice(1);
+  return '+33' + cleaned;
 }
 
 function extractPhones(content) {
   if (!content) return [];
   const phones = new Set();
-  hrefs = content.match(/href\s*=\s*["']tel:[^"']+/gi) || [];
+  
+  const hrefs = content.match(/href\s*=\s*["']tel:[^"']+/gi) || [];
   for (const href of hrefs) {
     const num = href.replace(/href\s*=\s*["']tel:/gi, '');
-    phones.add(num);
+    phones.add(num.replace(/\s+/g, ''));
   }
-  displays = content.match(/\b0[67][-]\d{2}[-]\d{2}[-]\d{2}/g) || [];
+  
+  const displays = content.match(/\b0[67](?:\s?|-)?\d{2}(?:\s?|-)?\d{2}(?:\s?|-)?\d{2}(?:\s?|-)?\d{2}/g) || [];
   for (const d of displays) {
     phones.add(d.replace(/\D/g, ''));
   }
+  
   return [...phones];
 }
 
-function hasSectionTag34(content) {
-  return /<\/?section\b/i.test(content);
+function detectCriticalIssues(pageName, fields) {
+  const issues = [];
+  const content = (fields && fields.content) || '';
+  
+  if (hasMSO(content)) {
+    issues.push({
+      code: 'WORD_MSO',
+      message: 'Collage détecté (format Word/mso).',
+      fix: 'Collez en texte brut (Ctrl+Maj+V) puis reformatez avec les boutons de l\'éditeur.'
+    });
+  }
+  
+  if (hasSectionTag(content)) {
+    issues.push({
+      code: 'SECTION_TAG',
+      message: 'Balise <section> trouvée dans le contenu.',
+      fix: 'Supprimez la balise <section>.'
+    });
+  }
+  
+  if (pageName === 'deroulement' && hasHAttrs(content)) {
+    issues.push({
+      code: 'H_ATTRS',
+      message: 'H3/H4 avec attribut détecté dans la page Déroulement.',
+      fix: 'Les sous-titres doivent être des H4 nus (bouton H4), sans style ni couleur.'
+    });
+  }
+  
+  if (fields && fields.hero_image && hasCriticalHeroImage(fields.hero_image)) {
+    issues.push({
+      code: 'IMAGE_PATH',
+      message: "Chemin d'image invalide.",
+      fix: 'Utilisez un chemin commençant par images/.'
+    });
+  }
+  
+  return issues;
 }
 
-function hasCriticalHeroImagePath34(image) {
-  return typeof image === 'string' && image !== '' && !image.startsWith('images/');
-}
-
-function hasCriticalHeroImagePath2(image) {
-  return typeof image === 'string' && image !== '' && !image.startsWith('images/');
+if (typeof module !== 'undefined') {
+  module.exports = {
+    hasMSO,
+    hasSectionTag,
+    hasHAttrs,
+    hasCriticalHeroImage,
+    normalizePhone,
+    toE164,
+    extractPhones,
+    detectCriticalIssues
+  };
+} else {
+  window.ParityChecks = {
+    hasMSO,
+    hasSectionTag,
+    hasHAttrs,
+    hasCriticalHeroImage,
+    normalizePhone,
+    toE164,
+    extractPhones,
+    detectCriticalIssues
+  };
 }
